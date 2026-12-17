@@ -5,26 +5,26 @@
 </p>
 
 <p align="center">
-  <strong>Educational programming language with a full compiler pipeline, semantic analysis, interpreter, and custom Windows IDE.</strong>
+  <strong>Educational programming language with a lexer, parser, semantic analysis, interpreter, Windows IDE and web playground.</strong>
 </p>
 
 <p align="center">
+  <a href="https://kaizen-project-xi.vercel.app"><strong>Try it in your browser</strong></a> (no installation required)
+</p>
+
+<p align="center">
+  <a href="https://github.com/esteban-jgs/kaizen-project/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/esteban-jgs/kaizen-project/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt=".NET 9" src="https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white" />
-  <img alt="Platform Windows" src="https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white" />
+  <img alt="Platforms: Windows IDE and web" src="https://img.shields.io/badge/Platform-Windows%20%7C%20Web-0078D6" />
   <img alt="Language C#" src="https://img.shields.io/badge/Language-C%23-239120?logo=c-sharp&logoColor=white" />
-  <img alt="Status Functional" src="https://img.shields.io/badge/Status-Functional-2E7D32" />
-</p>
-
-<p align="center">
-  <img src="KaizenLang/documentation/UNA%20Logo2.png" alt="Universidad Nacional de Costa Rica" width="360" />
 </p>
 
 ---
 
-## Table of Contents
+<details>
+<summary><strong>Table of contents</strong></summary>
 
 - [Overview](#overview)
-- [Project Status](#project-status)
 - [Core Features](#core-features)
 - [Language Snapshot](#language-snapshot)
 - [Architecture](#architecture)
@@ -42,6 +42,8 @@
 - [Documentation and Assets](#documentation-and-assets)
 - [Academic Context](#academic-context)
 
+</details>
+
 ---
 
 ## Overview
@@ -58,19 +60,7 @@ The project includes:
 6. A web playground that runs the same compiler in the browser (WebAssembly)
 7. CLI tools for execution and testing
 
-**Try it online:** [kaizen-project-xi.vercel.app](https://kaizen-project-xi.vercel.app), no installation required.
-
 KaizenLang keeps familiar programming concepts (`if`, `for`, `while`, functions, arrays) while adding identity through custom block delimiters (`ying`, `yang`) and themed type names.
-
----
-
-## Project Status
-
-- Functional and usable across language core, runners, IDE, and web playground.
-- CI builds the whole solution, runs the xUnit suite, and checks formatting on every push and pull request.
-- Formal documentation is available in both Markdown and PDF.
-- The Windows IDE supports compile and run workflows.
-- Example suite is broad, including normal, edge, stress, and error cases.
 
 ---
 
@@ -183,6 +173,7 @@ KaizenLang/
 ├─ src/
 │  ├─ KaizenLang.Core/      # compiler, semantic analyzer, interpreter
 │  ├─ KaizenLang.UI/        # WinForms UI, theming, compilation/execution services
+│  ├─ KaizenLang.Web/       # Blazor WebAssembly playground
 │  └─ KaizenLang.App/       # desktop entry point
 ├─ tools/
 │  ├─ IDERunner/            # CLI file runner
@@ -342,6 +333,9 @@ It is deployed on Vercel from the repository root: `vercel.json` runs `src/Kaize
 
 Folder: `examples/`
 
+<details>
+<summary>Full list of sample programs</summary>
+
 ### Functional Scenarios
 
 - `test-01-variables-basicas.txt`
@@ -372,6 +366,8 @@ Folder: `examples/`
 - `test-negative-fix.txt`
 - `test-infinite-recursion.txt`
 
+</details>
+
 Testing guide:
 
 - `examples/INSTRUCCIONES_TESTING.md`
@@ -379,6 +375,8 @@ Testing guide:
 ---
 
 ## Automated Tests
+
+GitHub Actions builds the whole solution, runs the xUnit suite and checks formatting on every push to `main` and on pull requests.
 
 ```powershell
 dotnet test KaizenLang.sln
@@ -480,16 +478,12 @@ Expected behavior, the UI stack is WinForms-based.
 
 ## Academic Context
 
+<img src="KaizenLang/documentation/UNA%20Logo2.png" alt="Universidad Nacional de Costa Rica" width="200" />
+
 - University: Universidad Nacional de Costa Rica (UNA)
-- Course: Paradigmas de Programacion
+- Course: Paradigmas de Programación
 - Professor: Josias Ariel Chaves Murillo
 - Term: II 2025
 - Students:
   - Esteban Javier Granados Sibaja
   - Juan Carlos Camacho Solano
-
----
-
-## Final Note
-
-KaizenLang demonstrates not only custom language syntax, but a complete educational toolchain: lexer, parser, semantic analysis, AST execution, IDE integration, CLI tooling, and test coverage in a single cohesive project.
