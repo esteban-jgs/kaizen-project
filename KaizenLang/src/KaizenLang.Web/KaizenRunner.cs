@@ -44,8 +44,6 @@ public static class KaizenRunner
         // Los topes de la pila de WebAssembly están documentados en BrowserLimits (KaizenLang.Core).
         var interpreter = BrowserLimits.Apply(new Interpreter(_ => lines.Count > 0 ? lines.Dequeue() : null));
         var output = interpreter.Execute(ast);
-        bool runtimeError = output.Any(line => line.StartsWith("Error de ejecución", StringComparison.Ordinal));
-        bool warnings = output.Any(line => line.StartsWith("Advertencia", StringComparison.Ordinal));
-        return new RunResult(!runtimeError, diagnostics, output, timer.Elapsed, warnings);
+        return new RunResult(!interpreter.HasRuntimeError, diagnostics, output, timer.Elapsed, interpreter.HasWarnings);
     }
 }
