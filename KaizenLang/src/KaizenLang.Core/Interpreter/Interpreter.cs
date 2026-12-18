@@ -193,10 +193,13 @@ public partial class Interpreter
         var trimmed = declaredType.Trim();
         var lower = trimmed.ToLowerInvariant();
 
-        // Do not coerce composite collection wrappers
+        // En las colecciones se convierten los elementos: chainsaw<bankai> con [1, 2] guarda 1.0 y 2.0.
         if (lower.StartsWith(TypeWords.CHAINSAW, System.StringComparison.OrdinalIgnoreCase) ||
             lower.StartsWith(TypeWords.HOGYOKU, System.StringComparison.OrdinalIgnoreCase))
+        {
+            CoerceElements(value, ExtractPrimitiveType(trimmed));
             return value;
+        }
 
         var primitive = ExtractPrimitiveType(trimmed);
         var primitiveLower = primitive.Trim().ToLowerInvariant();
@@ -272,6 +275,20 @@ public partial class Interpreter
         return value;
     }
 
+    private void CoerceElements(object value, string elementType)
+    {
+        if (value is not System.Collections.IList list)
+            return;
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i] is System.Collections.IList row)
+                CoerceElements(row, elementType);
+            else
+                list[i] = CoerceValueToDeclaredType(list[i], elementType);
+        }
+    }
+
     private (string fullType, string primitiveType) ExtractTypeInfo(Node? typeNode)
     {
         if (typeNode == null)
@@ -309,9 +326,16 @@ public partial class Interpreter
         return trimmed;
     }
 
+    // Resultado de la última ejecución. No se deduce del texto de la salida: un programa puede
+    // imprimir "Error de ejecución" con output() sin que haya fallado.
+    public bool HasRuntimeError { get; private set; }
+    public bool HasWarnings { get; private set; }
+
     public List<string> Execute(Node root)
     {
         output.Clear();
+        HasRuntimeError = false;
+        HasWarnings = false;
         executedSteps = 0;
         try
         {
@@ -319,6 +343,7 @@ public partial class Interpreter
         }
         catch (Exception ex)
         {
+            HasRuntimeError = true;
             output.Add($"Error de ejecución: {ex.Message}");
         }
         return output;
@@ -428,6 +453,7 @@ public partial class Interpreter
                 throw new Exception($"No se pudo parsear el número decimal: {node.Children[0].Type}");
 
             case "STRING":
+            case "CHAR": // 'a' es un grimoire de un solo carácter
                 return node.Children[0].Type;
 
             case "LITERAL":
@@ -487,7 +513,7 @@ public partial class Interpreter
                     }
                     else
                     {
-                        throw new Exception($"Operación de indexación no soportada para tipo {target?.GetType().Name}");
+                        throw new Exception($"No se puede indexar un valor de tipo {DescribeType(target)} con un índice de tipo {DescribeType(idx)}");
                     }
                 }
                 return null;
