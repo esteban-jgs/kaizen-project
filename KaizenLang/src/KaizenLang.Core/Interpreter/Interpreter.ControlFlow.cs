@@ -26,6 +26,7 @@ public partial class Interpreter
 
     private void WarnLoopLimit(string loopName)
     {
+        HasWarnings = true;
         output.Add($"Advertencia: bucle {loopName} detenido después de {MaxLoopIterations} iteraciones");
     }
 
@@ -163,6 +164,8 @@ public partial class Interpreter
                     {
                         var targetType = ExtractPrimitiveType(symbol.Type);
                         finalVal = ConvertTokenToType(tokenLine, targetType);
+                        if (finalVal is string && targetType != TypeWords.GRIMOIRE)
+                            throw new Exception($"input() esperaba un valor de tipo {targetType} y recibió \"{tokenLine}\"");
                         currentScope.SetVariableValue(varName, finalVal);
                         if (VerboseMode)
                             output.Add($"Variable '{varName}' asignada con valor: {finalVal?.ToString() ?? "null"}");
@@ -253,7 +256,8 @@ public partial class Interpreter
                 }
                 catch (ReturnException rex)
                 {
-                    result = rex.Value;
+                    // Igual que los parámetros: en una función bankai, "return 3;" devuelve 3.0.
+                    result = CoerceValueToDeclaredType(rex.Value, ExtractTypeInfo(fnNode.Children[0]).fullType);
                     if (VerboseMode)
                     {
                         output.Add($"[DBG] Function '{fname}' returned: {result}");
