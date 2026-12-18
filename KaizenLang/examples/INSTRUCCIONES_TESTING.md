@@ -2,7 +2,7 @@
 
 ## 📋 Suite Completa de Pruebas
 
-Esta carpeta contiene 15 archivos de prueba diseñados para validar todas las funcionalidades del lenguaje KaizenLang.
+Esta carpeta contiene 21 archivos de prueba diseñados para validar todas las funcionalidades del lenguaje KaizenLang.
 
 ---
 
@@ -351,4 +351,4 @@ Antes de entregar el proyecto, verificar:
 
 **Generado:** 19 de Octubre, 2025
 **Versión:** 1.0
-**Suite de Tests:** Completa (15 archivos)
+**Suite de Tests:** Completa (21 archivos)
