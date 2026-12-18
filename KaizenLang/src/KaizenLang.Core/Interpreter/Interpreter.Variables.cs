@@ -77,14 +77,16 @@ public partial class Interpreter
                 {
                     if (i < 0 || i >= listTarget.Count)
                         throw new Exception($"Index fuera de rango: {i}");
-                    listTarget[i] = rawValue;
+                    listTarget[i] = rawValue is System.Collections.IList
+                        ? rawValue
+                        : CoerceValueToDeclaredType(rawValue, ElementTypeOf(targetNode));
                     if (VerboseMode)
                         output.Add($"Index '{i}' asignado con valor: {rawValue}");
                     return null;
                 }
                 else
                 {
-                    throw new Exception("Asignación por índice fallida: target no es lista o índice no es entero");
+                    throw new Exception($"No se puede asignar por índice: el destino es {DescribeType(target)} y el índice es {DescribeType(idxVal)}");
                 }
             }
 
@@ -112,5 +114,16 @@ public partial class Interpreter
             }
         }
         return null;
+    }
+
+    // Tipo declarado de los elementos de la colección que se indexa: bankai en a[0] o m[0][1] si la
+    // variable es chainsaw<bankai> o hogyoku<bankai>.
+    private string ElementTypeOf(Node target)
+    {
+        while (target.Type == "IndexAccess" && target.Children.Count > 0)
+            target = target.Children[0];
+
+        var name = target.Children.Count > 0 ? target.Children[0].Type : string.Empty;
+        return ExtractPrimitiveType(currentScope.LookupVariable(name)?.Type ?? string.Empty);
     }
 }
