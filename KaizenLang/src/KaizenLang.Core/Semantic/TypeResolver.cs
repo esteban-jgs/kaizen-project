@@ -31,6 +31,7 @@ public class TypeResolver
             case "FLOAT":
                 return TypeWords.SHIKAI;
             case "STRING":
+            case "CHAR":
                 return TypeWords.GRIMOIRE;
             case "LITERAL":
                 if (expr.Children.Count > 0)
@@ -70,6 +71,10 @@ public class TypeResolver
                     return null;
                 }
                 _diagnostics.Report(expr, $"Función '{fname}' no definida");
+                return null;
+            case "Assignment":
+                // "if (x = 1)" o "gear y = x++;": antes compilaba y el valor era null.
+                _diagnostics.Report(expr, "Una asignación no devuelve un valor y no puede usarse dentro de otra expresión");
                 return null;
             case "UnaryExpression":
                 if (expr.Children.Count < 2)
