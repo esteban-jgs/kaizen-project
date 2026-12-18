@@ -166,7 +166,11 @@ public partial class Interpreter
 
     private static object NarrowInteger(long value)
     {
-        return value is >= int.MinValue and <= int.MaxValue ? (int)value : value;
+        // Con un operador ternario, (int)value se ensancha otra vez a long: a[i + 1] y a[-1] recibían
+        // un índice long y la indexación fallaba.
+        if (value is >= int.MinValue and <= int.MaxValue)
+            return (int)value;
+        return value;
     }
 
     private static bool IsInteger(object? value) => value is int or long;
@@ -253,9 +257,9 @@ public partial class Interpreter
         {
             case OperatorWords.SUBTRACT:
                 if (operand is int intVal)
-                    return intVal == int.MinValue ? -(long)intVal : -intVal;
+                    return NarrowInteger(-(long)intVal);
                 if (operand is long longVal)
-                    return -longVal;
+                    return NarrowInteger(-longVal);
                 if (operand is float floatVal)
                     return -floatVal;
                 if (operand is double doubleVal)
