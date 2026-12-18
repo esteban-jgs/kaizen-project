@@ -125,6 +125,9 @@ public class DeclarationChecker
             }
 
             var initType = initializerHasErrors ? null : typeResolver.Resolve(initExpr);
+
+            // En un literal los elementos se ensanchan al tipo declarado: chainsaw<bankai> a = [1.5, 2.5].
+            bool isLiteral = initExpr?.Type == "ArrayLiteral";
             if (initType != null)
             {
                 if (wrapperType.StartsWith(TypeWords.CHAINSAW, StringComparison.OrdinalIgnoreCase) || wrapperType.StartsWith(TypeWords.HOGYOKU, StringComparison.OrdinalIgnoreCase))
@@ -147,7 +150,7 @@ public class DeclarationChecker
                                 else
                                 {
                                     var innerElem = TypeResolver.ExtractInnerType(inner);
-                                    if (!string.Equals(innerElem, declaredElem, StringComparison.OrdinalIgnoreCase) &&
+                                    if (!string.Equals(innerElem, declaredElem, StringComparison.OrdinalIgnoreCase) && !(isLiteral && CanAssign(declaredElem, innerElem)) &&
                                         !(SemanticUtils.IsNullLiteralType(innerElem) && SemanticUtils.SupportsNullAssignment(declaredElem)))
                                         diagnostics.Report(node, $"Tipo incompatible en inicialización: se esperaba 'hogyoku<{declaredElem}>' pero se encontró '{initType}'");
                                 }
@@ -157,7 +160,7 @@ public class DeclarationChecker
                         {
                             var initElem = TypeResolver.ExtractInnerType(initType);
                             if (!string.IsNullOrEmpty(initElem) &&
-                                !string.Equals(initElem, declaredElem, StringComparison.OrdinalIgnoreCase) &&
+                                !string.Equals(initElem, declaredElem, StringComparison.OrdinalIgnoreCase) && !(isLiteral && CanAssign(declaredElem, initElem)) &&
                                 !(SemanticUtils.IsNullLiteralType(initElem) && SemanticUtils.SupportsNullAssignment(declaredElem)))
                                 diagnostics.Report(node, $"Tipo incompatible en inicialización: se esperaba '{declaredElem}' pero se encontró '{initElem}'");
                         }
