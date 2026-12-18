@@ -469,7 +469,6 @@ Expected behavior, the UI stack is WinForms-based.
 
 - Formal document (Markdown): `documentation/KaizenDocumentation.md`
 - Formal document (PDF): `documentation/KaizenDocumentation.pdf`
-- VS Code setup notes: `documentation/vs-config.md`
 - Testing instructions: `examples/INSTRUCCIONES_TESTING.md`
 - Kaizen logo: `Resources/assets/LOGO_KAIZEN.png`
 - Application icon: `Resources/icon.ico`
