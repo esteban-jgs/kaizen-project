@@ -248,6 +248,61 @@ output(numErrores);");
         Assert.Contains(errors, e => e.Contains(expected));
     }
 
+    // La aritmética entera devolvía long y el índice debe ser int: a[i + 1] fallaba en ejecución.
+    [Theory]
+    [InlineData("gear i = 0;\noutput(a[i + 1]);", "20")]
+    [InlineData("output(a[length(a) - 1]);", "30")]
+    [InlineData("output(a[-(-1)]);", "20")]
+    [InlineData("gear i = 0;\na[i + 1] = 9;\noutput(a);", "[10, 9, 30]")]
+    [InlineData("output(a[-1]);", "Error de ejecución: Index fuera de rango: -1")]
+    public void Index_CanBeAnyIntegerExpression(string code, string expected)
+    {
+        Assert.Equal(new[] { expected }, Run("chainsaw<gear> a = [10, 20, 30];\n" + code));
+    }
+
+    [Theory]
+    [InlineData("bankai f() ying return 3; yang\noutput(f() / 2);", "1.5")]
+    [InlineData("chainsaw<bankai> a = [1, 2.5];\noutput(a[0] / 2);", "0.5")]
+    [InlineData("chainsaw<bankai> a = [1.5, 2.5];\na[0] = 3;\noutput(a[0] / 2);", "1.5")]
+    [InlineData("hogyoku<bankai> m = [[1, 2], [3, 4.5]];\noutput(m[1][0] / 2);", "1.5")]
+    public void Integers_AreWidenedToTheDeclaredType(string code, string expected)
+    {
+        Assert.Equal(new[] { expected }, Run(code));
+    }
+
+    [Fact]
+    public void CharLiteral_IsASingleCharacterText()
+    {
+        Assert.Equal(new[] { "ab", "1" }, Run("grimoire c = 'a';\noutput(c + 'b');\noutput(length('a'));"));
+    }
+
+    [Theory]
+    [InlineData("gear x = 1;\nif (x = 1) ying output(x); yang")]
+    [InlineData("gear x = 1;\ngear y = x++;")]
+    public void Assignment_CannotBeUsedAsAValue(string code)
+    {
+        Assert.Contains(CompileErrors(code), e => e.Contains("Una asignación no devuelve un valor"));
+    }
+
+    [Fact]
+    public void Input_WithTheWrongType_IsARuntimeError()
+    {
+        var result = new CompilationService().CompileCode("gear x;\ninput(x);\noutput(x);");
+        var output = new Interpreter(_ => "hola").Execute(result.AST!);
+        Assert.Equal(new[] { "Error de ejecución: input() esperaba un valor de tipo gear y recibió \"hola\"" }, output);
+    }
+
+    [Fact]
+    public void RuntimeError_IsNotDeducedFromThePrintedText()
+    {
+        var interpreter = new Interpreter();
+        interpreter.Execute(new CompilationService().CompileCode("output(\"Error de ejecución\");").AST!);
+        Assert.False(interpreter.HasRuntimeError);
+
+        interpreter.Execute(new CompilationService().CompileCode("gear x = 1 / 0;").AST!);
+        Assert.True(interpreter.HasRuntimeError);
+    }
+
     [Fact]
     public void MissingSemicolon_IsReportedOnTheLineWhereItIsMissing()
     {
