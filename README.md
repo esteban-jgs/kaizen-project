@@ -16,6 +16,10 @@ Educational programming language written in C# with its own lexer, parser, seman
 
 Built for the Programming Paradigms course at Universidad Nacional de Costa Rica (UNA). The IDE and the playground are in Spanish.
 
+<p align="center">
+  <img src="KaizenLang/documentation/playground.png" alt="Web playground running a factorial program, with its output" width="860" />
+</p>
+
 ## The language
 
 ```kz
